@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALEOS Kontrol Merkezi — Görsel Prototip</title>
+  <meta name="description" content="KALEOS Kontrol Merkezi — İnteraktif arayüz tasarım önizlemesi (Obsidian, Şafak, Hisar temaları, 6 kartlı Hub ve canlı Türkçe arama)." />
+  <meta property="og:title" content="KALEOS Kontrol Merkezi — Tasarım Önizlemesi" />
+  <meta property="og:description" content="Obsidian, Şafak ve Hisar temalarıyla 6 kartlı Hub, canlı rozetler ve Türkçe harf katlamalı arama içeren interaktif prototip." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #030508;
+      --foreground: #f1f5f9;
+      --card: #0b1016;
+      --border: rgba(148, 163, 184, 0.18);
+      --primary: #22d3bc;
+      --primary-foreground: #042f2e;
+      --secondary: rgba(34, 211, 188, 0.12);
+      --secondary-foreground: #5eead4;
+      --muted-foreground: #94a3b8;
+    }
+    body {
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+    .kale-transition {
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 180ms ease;
+    }
+    .kale-card:hover {
+      transform: translateY(-2px);
+    }
+    .kale-switch-knob {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .kale-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    .kale-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--k-accent);
+      border: 2px solid var(--k-surface);
+      box-shadow: 0 0 10px var(--k-glow);
+      cursor: pointer;
+    }
+    .kale-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--k-accent);
+      border: 2px solid var(--k-surface);
+      box-shadow: 0 0 10px var(--k-glow);
+      cursor: pointer;
+    }
+    .kale-emblem-glow {
+      filter: drop-shadow(0 0 22px var(--k-emblem-glow)) drop-shadow(0 0 6px var(--k-glow));
+    }
+    .kale-icon-glow {
+      filter: drop-shadow(0 0 8px var(--k-glow));
+    }
+    .kale-search-wrap:focus-within {
+      border-color: var(--k-accent);
+      box-shadow: 0 0 0 2px var(--k-accent-soft), 0 0 20px var(--k-glow);
+    }
+    .kale-view-enter {
+      animation: kaleFadeIn 200ms ease-out;
+    }
+    @keyframes kaleFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kale-font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .kale-font-sans { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .kale-font-kalem { font-family: Georgia, Cambria, "Times New Roman", serif; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-6 m-0">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- Preview Control Bar (outside simulated KALEOS window) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <span class="text-sm font-semibold tracking-tight text-[var(--foreground)]">KALEOS Kontrol Merkezi — settings.rs Prototipi</span>
+        <span id="mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          Hub (Tab 0)
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-xs text-[var(--muted-foreground)] mr-1">KALEOS Teması:</span>
+        <div id="theme-switcher" class="inline-flex items-center p-1 rounded-full bg-[var(--background)] border border-[var(--border)] gap-1">
+          <button type="button" data-theme="obsidian" class="theme-btn px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer">Obsidian</button>
+          <button type="button" data-theme="safak" class="theme-btn px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer">Şafak</button>
+          <button type="button" data-theme="hisar" class="theme-btn px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer">Hisar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulated KALEOS Window (ActiveWindow::Settings) -->
+    <div id="kale-window"
+         class="kale-transition relative rounded-2xl overflow-hidden shadow-2xl border flex flex-col"
+         style="background: var(--k-bg); border-color: var(--k-win-border); color: var(--k-fg); min-height: 640px;">
+
+      <!-- Minimal Titlebar -->
+      <div class="relative z-20 flex items-center justify-between px-4 h-10 border-b select-none kale-transition"
+           style="background: var(--k-titlebar); border-color: var(--k-line);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--k-accent); box-shadow: 0 0 8px var(--k-glow);"></span>
+          <span id="win-title" class="text-xs font-medium truncate" style="color: var(--k-fg-muted);">Ayarlar · Kontrol Merkezi</span>
+        </div>
+        <div class="flex items-center gap-1" style="color: var(--k-fg-muted);">
+          <button type="button" id="btn-win-min" title="Küçült" class="w-8 h-7 rounded-md flex items-center justify-center text-xs hover:opacity-100 opacity-75 transition cursor-pointer" style="hover-bg: transparent;">—</button>
+          <button type="button" id="btn-win-max" title="Tam ekran" class="w-8 h-7 rounded-md flex items-center justify-center text-xs hover:opacity-100 opacity-75 transition cursor-pointer">□</button>
+          <button type="button" id="btn-win-close" title="Kapat / Hub'a dön" class="w-8 h-7 rounded-md flex items-center justify-center text-sm hover:opacity-100 opacity-75 transition cursor-pointer">×</button>
+        </div>
+      </div>
+
+      <!-- Main Window Body -->
+      <div id="kale-body" class="relative flex-1 flex flex-col overflow-hidden">
+
+        <!-- Topographic Wave SVG Background (Hub view only) -->
+        <div id="hub-waves" class="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] z-0 overflow-hidden">
+          <svg id="wave-svg" viewBox="0 0 1200 380" preserveAspectRatio="none" class="w-full h-full block"></svg>
+        </div>
+
+        <!-- VIEW A: HUB (Tab 0, Sidebar Hidden) -->
+        <div id="view-hub" class="relative z-10 flex-1 flex flex-col justify-between px-5 sm:px-10 py-8 sm:py-10 kale-view-enter">
+          <!-- Top Emblem + Heading + Search -->
+          <div class="flex flex-col items-center text-center space-y-4">
+            <!-- KALEOS Crystal / Fortress Emblem (Y_LOGO stand-in) -->
+            <div class="relative flex items-center justify-center w-24 h-24">
+              <div class="absolute inset-0 rounded-full blur-2xl opacity-40" style="background: var(--k-emblem-glow);"></div>
+              <svg viewBox="0 0 96 96" class="relative w-20 h-20 kale-emblem-glow" aria-label="KALEOS Amblemi">
+                <defs>
+                  <linearGradient id="shieldMetal" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.95" />
+                    <stop offset="45%" stop-color="#64748b" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#1e293b" stop-opacity="0.98" />
+                  </linearGradient>
+                  <linearGradient id="coreGem" x1="0.2" y1="0" x2="0.8" y2="1">
+                    <stop id="gem-stop-1" offset="0%" stop-color="#5eead4" />
+                    <stop id="gem-stop-2" offset="55%" stop-color="#14b8a6" />
+                    <stop id="gem-stop-3" offset="100%" stop-color="#065f46" />
+                  </linearGradient>
+                </defs>
+                <!-- Outer geometric citadel shield -->
+                <polygon points="48,6 82,22 76,66 48,90 20,66 14,22" fill="url(#shieldMetal)" stroke="var(--k-accent)" stroke-width="1.5" stroke-opacity="0.65" />
+                <polygon points="48,13 74,26 69,62 48,82 27,62 22,26" fill="#090d12" fill-opacity="0.92" />
+                <!-- Inner glowing fortress battlement crystal -->
+                <polygon points="48,22 66,34 61,58 48,70 35,58 30,34" fill="url(#coreGem)" />
+                <!-- Crisp geometric K facets -->
+                <path d="M40,34 L40,60 M40,47 L57,34 M45,44 L58,59" stroke="#f0fdfa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92" />
+                <!-- Top specular edge -->
+                <polyline points="22,26 48,13 74,26" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.4" />
+              </svg>
+            </div>
+
+            <div class="space-y-1">
+              <h1 class="text-2xl sm:text-[28px] font-semibold tracking-tight leading-tight" style="color: var(--k-fg);">
+                Kontrol Merkezi
+              </h1>
+              <p class="text-xs tracking-wide" style="color: var(--k-fg-muted);">
+                KALEOS · Raspberry Pi 4 Model B · 4× Cortex-A72
+              </p>
+            </div>
+
+            <!-- Centered Pill Search Bar -->
+            <div class="w-full max-w-md pt-1">
+              <div class="kale-search-wrap kale-transition flex items-center gap-2.5 px-4 h-11 rounded-full border"
+                   style="background: var(--k-search-bg); border-color: var(--k-accent-border); box-shadow: 0 0 18px var(--k-accent-soft);">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="var(--k-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+                <input id="hub-search"
+                       type="text"
+                       autocomplete="off"
+                       placeholder="Ayar veya donanım ara..."
+                       class="flex-1 bg-transparent outline-none text-sm min-w-0"
+                       style="color: var(--k-fg);" />
+                <button id="hub-search-clear"
+                        type="button"
+                        title="Temizle (Esc)"
+                        class="hidden px-2 py-0.5 rounded-full text-xs font-medium cursor-pointer border"
+                        style="color: var(--k-fg-muted); border-color: var(--k-line); background: var(--k-surface);">
+                  Esc
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lower Area: 6-Card 3x2 Grid OR Search Results -->
+          <div class="w-full max-w-5xl mx-auto pt-8 sm:pt-12">
+            <!-- 6-Card Grid -->
+            <div id="hub-cards" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-5"></div>
+
+            <!-- Live Turkish Search Results -->
+            <div id="hub-search-results" class="hidden space-y-2.5 max-w-3xl mx-auto"></div>
+          </div>
+        </div>
+
+        <!-- VIEW B: DETAIL VIEW (Tabs 1..=8, Sidebar Visible) -->
+        <div id="view-detail" class="hidden relative z-10 flex-1 flex flex-col md:flex-row kale-view-enter min-h-0">
+          <!-- Left Sidebar -->
+          <aside class="w-full md:w-60 shrink-0 border-b md:border-b-0 md:border-r p-3 flex flex-col gap-2.5 kale-transition"
+                 style="background: var(--k-sidebar); border-color: var(--k-line);">
+            <!-- Prominent Back to Hub Button -->
+            <button id="btn-back-hub"
+                    type="button"
+                    class="kale-transition w-full flex items-center gap-2 px-3 h-9 rounded-xl text-xs font-semibold border cursor-pointer"
+                    style="background: var(--k-accent-soft); border-color: var(--k-accent-border); color: var(--k-accent);">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"></path>
+              </svg>
+              <span class="truncate">Kontrol Merkezi</span>
+            </button>
+
+            <!-- Synced Sidebar Search -->
+            <div class="kale-search-wrap kale-transition flex items-center gap-2 px-3 h-8 rounded-lg border"
+                 style="background: var(--k-search-bg); border-color: var(--k-line);">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="var(--k-fg-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              </svg>
+              <input id="sidebar-search"
+                     type="text"
+                     autocomplete="off"
+                     placeholder="Ayar ara"
+                     class="flex-1 bg-transparent outline-none text-xs min-w-0"
+                     style="color: var(--k-fg);" />
+            </div>
+
+            <!-- 8 Detail Tabs in TAB_ORDER -->
+            <nav id="sidebar-nav" class="flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible pb-1 md:pb-0 whitespace-nowrap md:whitespace-normal"></button>
+
+            <div class="hidden md:flex items-center justify-between pt-2 mt-auto border-t text-xs px-1"
+                 style="border-color: var(--k-line); color: var(--k-fg-muted);">
+              <span>KALEOS v1.0-BETA</span>
+              <span class="w-2 h-2 rounded-full" style="background: var(--k-ok);"></span>
+            </div>
+          </aside>
+
+          <!-- Right Content Pane -->
+          <main class="flex-1 p-5 sm:p-6 overflow-y-auto min-w-0">
+            <div class="max-w-3xl mx-auto space-y-4">
+              <div id="detail-header" class="pb-3 border-b" style="border-color: var(--k-line);"></div>
+              <div id="detail-search-results" class="hidden space-y-2"></div>
+              <div id="detail-content" class="space-y-3"></div>
+            </div>
+          </main>
+        </div>
+
+      </div>
+
+      <!-- Bottom Footer Bar (matching settings.rs) -->
+      <footer class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t kale-transition"
+              style="background: var(--k-footer); border-color: var(--k-line);">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-save" type="button"
+                  class="px-3.5 h-8 rounded-full text-xs font-semibold cursor-pointer kale-transition"
+                  style="background: var(--k-accent); color: var(--k-on-accent);">
+            Ayarları kaydet
+          </button>
+          <button id="btn-load" type="button"
+                  class="px-3.5 h-8 rounded-full text-xs font-medium border cursor-pointer kale-transition"
+                  style="background: var(--k-surface); border-color: var(--k-line); color: var(--k-fg);">
+            Diskten yükle
+          </button>
+          <button id="btn-reset" type="button"
+                  class="px-3.5 h-8 rounded-full text-xs font-medium border cursor-pointer kale-transition"
+                  style="background: var(--k-surface); border-color: var(--k-line); color: var(--k-fg);">
+            Varsayılana dön
+          </button>
+        </div>
+
+        <div id="footer-status"
+             class="inline-flex items-center gap-2 px-3 h-7 rounded-full text-xs font-medium border kale-transition"
+             style="background: var(--k-surface); border-color: var(--k-line); color: var(--k-fg-muted);">
+          <span id="footer-dot" class="w-2 h-2 rounded-full" style="background: #94a3b8;"></span>
+          <span id="footer-text">Otomatik kaydedilir</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Compact Interactive Hint Line -->
+    <p class="text-xs text-[var(--muted-foreground)] px-1">
+      İpucu: Kartlara tıklayarak sol menülü detay görünümüne geçebilir, detayda yaptığınız değişikliklerin (ses, fan, tema, Wi-Fi, çözünürlük) <strong>← Kontrol Merkezi</strong> rozetlerine anlık yansıdığını test edebilirsiniz. Arama kutusu Türkçe harf katlamayı (<code>kisisel</code> → Kişiselleştirme, <code>sogutma</code> → Soğutma) destekler.
+    </p>
+  </div>
+
+  <script>
+    // ------------------------------------------------------------------
+    // KALEOS Theme Definitions (Obsidian, Şafak, Hisar)
+    // ------------------------------------------------------------------
+    const KALE_THEMES = {
+      obsidian: {
+        name: "Obsidian",
+        bg: "#050709",
+        titlebar: "#070a0d",
+        sidebar: "#090d11",
+        footer: "#080b0f",
+        surface: "rgba(15, 22, 26, 0.72)",
+        cardBg: "rgba(11, 16, 19, 0.68)",
+        cardHoverBg: "rgba(17, 29, 31, 0.85)",
+        searchBg: "rgba(7, 13, 15, 0.82)",
+        line: "rgba(148, 163, 184, 0.16)",
+        winBorder: "rgba(45, 212, 191, 0.22)",
+        fg: "#f1f5f9",
+        fgMuted: "#94a3b8",
+        accent: "#22d3bc",
+        accentSoft: "rgba(34, 211, 188, 0.12)",
+        accentBorder: "rgba(34, 211, 188, 0.58)",
+        onAccent: "#042f2e",
+        glow: "rgba(34, 211, 188, 0.32)",
+        emblemGlow: "rgba(52, 211, 153, 0.45)",
+        ok: "#34d399",
+        warn: "#facc15",
+        danger: "#f87171",
+        waveColor: "#64748b",
+        waveBaseOpacity: 0.28,
+        gemStops: ["#5eead4", "#10b981", "#064e3b"],
+      },
+      safak: {
+        name: "Şafak",
+        bg: "#f4f6f9",
+        titlebar: "#e9edf2",
+        sidebar: "#eef2f6",
+        footer: "#e9edf2",
+        surface: "rgba(255, 255, 255, 0.88)",
+        cardBg: "rgba(255, 255, 255, 0.78)",
+        cardHoverBg: "rgba(255, 255, 255, 0.96)",
+        searchBg: "rgba(255, 255, 255, 0.92)",
+        line: "rgba(15, 23, 42, 0.12)",
+        winBorder: "rgba(13, 116, 109, 0.25)",
+        fg: "#0f172a",
+        fgMuted: "#475569",
+        accent: "#0d746d",
+        accentSoft: "rgba(13, 116, 109, 0.10)",
+        accentBorder: "rgba(13, 116, 109, 0.48)",
+        onAccent: "#f0fdfa",
+        glow: "rgba(13, 116, 109, 0.18)",
+        emblemGlow: "rgba(13, 148, 136, 0.28)",
+        ok: "#059669",
+        warn: "#b45309",
+        danger: "#dc2626",
+        waveColor: "#64748b",
+        waveBaseOpacity: 0.20,
+        gemStops: ["#2dd4bf", "#0d746d", "#134e4a"],
+      },
+      hisar: {
+        name: "Hisar",
+        bg: "#0d1320",
+        titlebar: "#0a0f1a",
+        sidebar: "#11192a",
+        footer: "#0b111d",
+        surface: "rgba(23, 33, 54, 0.78)",
+        cardBg: "rgba(18, 27, 45, 0.72)",
+        cardHoverBg: "rgba(25, 39, 64, 0.88)",
+        searchBg: "rgba(11, 17, 29, 0.85)",
+        line: "rgba(148, 163, 184, 0.18)",
+        winBorder: "rgba(56, 189, 248, 0.24)",
+        fg: "#e2e8f0",
+        fgMuted: "#94a3b8",
+        accent: "#38bdf8",
+        accentSoft: "rgba(56, 189, 248, 0.13)",
+        accentBorder: "rgba(56, 189, 248, 0.56)",
+        onAccent: "#082f49",
+        glow: "rgba(56, 189, 248, 0.30)",
+        emblemGlow: "rgba(45, 212, 191, 0.40)",
+        ok: "#2dd4bf",
+        warn: "#fbbf24",
+        danger: "#f87171",
+        waveColor: "#60a5fa",
+        waveBaseOpacity: 0.24,
+        gemStops: ["#7dd3fc", "#2dd4bf", "#0c4a6e"],
+      },
+    };
+
+    // ------------------------------------------------------------------
+    // Simulated KALEOS State (Synced across Hub badges & Detail tabs)
+    // ------------------------------------------------------------------
+    const DEFAULT_STATE = {
+      theme: "obsidian",
+      activeTab: 0, // 0 = Hub, 1..=8 = Detail tabs
+      query: "",
+      volume: 75,
+      transparency: true,
+      cpuLoad: 24,
+      ramUsedMb: 1120,
+      ramTotalMb: 4096,
+      resolution: "1920×1080",
+      brightness: 82,
+      vsync: true,
+      btEnabled: true,
+      mouseSpeed: "Orta",
+      wifiEnabled: true,
+      wifiSsid: "KALEOS-Lab-5G",
+      vncEnabled: true,
+      fontFamily: "Kale Sans",
+      keyboardLayout: "Türkçe Q",
+      ntpEnabled: true,
+      tempC: 47,
+      fanOn: true,
+      actLed: true,
+      gpio17: false,
+      gpio27: true,
+      rebootArmed: false,
+      shutdownArmed: false,
+      trngStatus: "OK", // OK | TEST | PASS
+      watchdogOk: true,
+      saveState: "idle", // idle | saved | loaded | reset
+    };
+
+    let state = { ...DEFAULT_STATE };
+    let saveTimer = null;
+
+    // ------------------------------------------------------------------
+    // Detail Tabs in settings.rs TAB_ORDER (excluding Hub 0)
+    // ------------------------------------------------------------------
+    const DETAIL_TABS = [
+      { id: 1, title: "Sistem", heading: "Sistem", subtitle: "Ses, işlemci, bellek ve depolama", icon: "system" },
+      { id: 8, title: "Ekran", heading: "Ekran", subtitle: "Parlaklık, kontrast, renk ve çözünürlük", icon: "display" },
+      { id: 2, title: "Bluetooth ve Cihaz", heading: "Bluetooth ve Cihazlar", subtitle: "Kablosuz cihazlar, fare, ekran klavyesi ve kamera", icon: "bluetooth" },
+      { id: 3, title: "Ağ ve İnternet", heading: "Ağ ve İnternet", subtitle: "Wi-Fi, kablolu ağ ve uzak masaüstü", icon: "network" },
+      { id: 4, title: "Kişiselleştirme", heading: "Kişiselleştirme", subtitle: "Tema, duvar kâğıdı, kartlar ve yazı tipi", icon: "personalize" },
+      { id: 5, title: "Saat ve Dil", heading: "Saat ve Dil", subtitle: "Masaüstü saati, klavye düzeni ve kurulum", icon: "clock" },
+      { id: 6, title: "Güç ve Soğutma", heading: "Güç ve Soğutma", subtitle: "Sıcaklık, fan ve sistem gücü", icon: "power" },
+      { id: 7, title: "Güvenlik ve Bilgi", heading: "Güvenlik ve Bilgi", subtitle: "Cihaz bilgileri, donanım denetimleri ve kısayollar", icon: "security" },
+    ];
+
+    // Subset of settings.rs SEARCH_CATALOG (24 entries)
+    const SEARCH_CATALOG = [
+      { tab: 1, title: "Ses düzeyi ve ses kanalları", subtitle: "Müzik, video, sistem ve uygulama sesleri", keywords: "ses muzik volume mikser kanal sustur hoparlor" },
+      { tab: 1, title: "Pencere saydamlığı ve gölgeler", subtitle: "Pencerelerin saydamlığı ve gölgesi", keywords: "cam saydamlik seffaflik golge matlasma efekt" },
+      { tab: 1, title: "İşlemci, bellek ve depolama", subtitle: "Çekirdek kullanımı, bellek, hafıza kartı ve USB", keywords: "cpu islemci ram bellek oom sentinel depolama vfs disk sd usb" },
+      { tab: 1, title: "Müziği tekrarla", subtitle: "Parça bitince baştan çalar", keywords: "dongu loop tekrar muzik" },
+      { tab: 8, title: "Parlaklık, kontrast ve renk", subtitle: "HDMI ekranının görüntü ayarları", keywords: "parlaklik kontrast doygunluk renk sicakligi gece isigi hdmi ekran goruntu" },
+      { tab: 8, title: "Ekran çözünürlüğü", subtitle: "1920x1080, 1600x900 veya 1280x720", keywords: "cozunurluk ekran resolution 1920 1080 1600 900 1280 720 hdmi" },
+      { tab: 8, title: "Görüntü ve imleç", subtitle: "Yırtılmayı önleme, V3D GPU ve fare imleci", keywords: "vsync gpu v3d grafik yirtilma imlec cursor" },
+      { tab: 2, title: "Bluetooth", subtitle: "Cihaz arama, bağlanma ve sıfırlama", keywords: "bluetooth bt ble a2dp hfp cagri tara sifirla" },
+      { tab: 2, title: "Eşleşmiş cihazlar", subtitle: "Kayıtlı cihaza bağlan veya unut", keywords: "eslesmis kayitli cihaz unut bt_keys kulaklik" },
+      { tab: 2, title: "Fare, ekran klavyesi ve kamera", subtitle: "İmleç hızı, ekran klavyesi ve kamera filtresi", keywords: "fare mouse imlec osk kamera isp filtre" },
+      { tab: 3, title: "Wi-Fi", subtitle: "Açma, kapama ve ağ arama", keywords: "wifi ag internet ssid kablosuz radyo ac kapa" },
+      { tab: 3, title: "Kayıtlı Wi-Fi ağları", subtitle: "Kayıtlı ağları gör veya unut", keywords: "kayitli wifi ag unut parola" },
+      { tab: 3, title: "Kablolu ağ (Ethernet)", subtitle: "IP adresi, hız ve trafik", keywords: "ethernet kablolu ip rx tx hiz" },
+      { tab: 3, title: "Uzak masaüstü (VNC)", subtitle: "Bağlantı noktası 5900", keywords: "vnc rfb 5900 uzak erisim masaustu" },
+      { tab: 4, title: "Temalar", subtitle: "Obsidian, Şafak ve Hisar", keywords: "tema renk gorunum kisisellestirme palet obsidian safak hisar" },
+      { tab: 4, title: "Duvar kâğıdı", subtitle: "Şafak, Sisli Vadi ve Harmonik Cam", keywords: "duvar kagidi wallpaper galeri aurora harmonik" },
+      { tab: 4, title: "Masaüstü kartları", subtitle: "Saat, takvim, sistem ve müzik", keywords: "kart widget masaustu takvim ekle kaldir" },
+      { tab: 4, title: "Yazı tipi", subtitle: "Kale Mono, Kale Sans ve Kale Kalem", keywords: "yazi tipi font typeface mono sans kalem harf metin" },
+      { tab: 5, title: "Masaüstü saati", subtitle: "Saniyeler ve internetten eşitleme (NTP)", keywords: "saat clock ntp esitle ag saati saniye" },
+      { tab: 5, title: "Klavye düzeni ve kurulum", subtitle: "Türkçe Q, Türkçe F ve İngilizce", keywords: "klavye dil turkce layout oobe kurulum" },
+      { tab: 6, title: "İşlemci sıcaklığı", subtitle: "SoC sıcaklık ve işlemci hızı", keywords: "termal sicaklik mhz cpu saat performans" },
+      { tab: 6, title: "Soğutma fanı", subtitle: "Aç, kapat veya otomatik denetim", keywords: "fan gpio 14 18 sogutma pwm" },
+      { tab: 6, title: "Yeşil kart ışığı ve GPIO çıkışları", subtitle: "ACT LED, GPIO 17 ve GPIO 27", keywords: "act led gpio 17 27 22 23 pin cikis" },
+      { tab: 6, title: "Yeniden başlat, kapat, güvenli mod", subtitle: "Sistem gücü yönetimi", keywords: "guc reboot kapat shutdown power guvenli mod" },
+      { tab: 7, title: "Donanım denetimleri (TRNG & Watchdog)", subtitle: "FIPS 140-3 rastgele sayı üreteci ve bekçi", keywords: "trng fips watchdog wdt kur besle guvenlik" },
+      { tab: 7, title: "Çökme kayıtları ve sürüm", subtitle: "BCM2711 donanım özeti ve kısayollar", keywords: "cokme crash tombstone revizyon hakkinda bilgi surum kisayol" },
+    ];
+
+    // Line-art icons (icons.rs aesthetic)
+    function iconSvg(kind, size = 32, stroke = "currentColor") {
+      const base = `viewBox="0 0 32 32" width="${size}" height="${size}" fill="none" stroke="${stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"`;
+      switch (kind) {
+        case "system":
+          return `<svg ${base}><rect x="4" y="9" width="24" height="14" rx="7"></rect><circle cx="21" cy="16" r="4" fill="${stroke}" fill-opacity="0.22"></circle><line x1="9" y1="16" x2="13" y2="16"></line></svg>`;
+        case "power":
+          return `<svg ${base}><path d="M6 22 A11 11 0 1 1 26 22"></path><line x1="16" y1="18" x2="22" y2="11"></line><circle cx="16" cy="18" r="2" fill="${stroke}"></circle></svg>`;
+        case "personalize":
+          return `<svg ${base}><rect x="4" y="8" width="24" height="16" rx="3"></rect><circle cx="10" cy="14" r="1.4" fill="${stroke}"></circle><circle cx="15" cy="14" r="1.4" fill="${stroke}"></circle><circle cx="20" cy="14" r="1.4" fill="${stroke}"></circle><line x1="9" y1="19" x2="23" y2="19"></line></svg>`;
+        case "network":
+          return `<svg ${base}><path d="M5 13 A16 16 0 0 1 27 13"></path><path d="M9 17.5 A10.5 10.5 0 0 1 23 17.5"></path><path d="M13 21.5 A5 5 0 0 1 19 21.5"></path><circle cx="16" cy="25" r="1.5" fill="${stroke}"></circle></svg>`;
+        case "display":
+          return `<svg ${base}><rect x="3.5" y="6" width="25" height="17" rx="2.5"></rect><line x1="16" y1="23" x2="16" y2="27"></line><line x1="10" y1="27" x2="22" y2="27"></line><rect x="7" y="9.5" width="18" height="10" rx="1" fill="${stroke}" fill-opacity="0.16" stroke="none"></rect></svg>`;
+        case "security":
+          return `<svg ${base}><path d="M16 4 L26 8 V16 C26 22 21.5 26 16 28 C10.5 26 6 22 6 16 V8 Z" fill="${stroke}" fill-opacity="0.14"></path><path d="M12.5 16.5 L15 19 L20 13.5"></path></svg>`;
+        case "bluetooth":
+          return `<svg ${base}><polyline points="10,11 22,21 16,27 16,5 22,11 10,21"></polyline></svg>`;
+        case "clock":
+          return `<svg ${base}><circle cx="16" cy="16" r="11"></circle><polyline points="16,10 16,16 21,19"></polyline></svg>`;
+        default:
+          return `<svg ${base}><circle cx="16" cy="16" r="10"></circle></svg>`;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Turkish Case Folding (matching settings.rs::fold_tr)
+    // ------------------------------------------------------------------
+    function foldTr(str) {
+      const map = { "ç": "c", "Ç": "c", "ğ": "g", "Ğ": "g", "ı": "i", "İ": "i", "ö": "o", "Ö": "o", "ş": "s", "Ş": "s", "ü": "u", "Ü": "u" };
+      let out = "";
+      for (const ch of String(str)) {
+        out += map[ch] || ch.toLowerCase();
+      }
+      return out;
+    }
+
+    function searchCatalog(rawQuery) {
+      const q = foldTr(rawQuery.trim());
+      if (!q) return [];
+      return SEARCH_CATALOG.filter((item) => {
+        return foldTr(item.title).includes(q) || foldTr(item.subtitle).includes(q) || foldTr(item.keywords).includes(q);
+      }).slice(0, 7);
+    }
+
+    function tabById(id) {
+      return DETAIL_TABS.find((t) => t.id === id) || DETAIL_TABS[0];
+    }
+
+    // ------------------------------------------------------------------
+    // Topographic Wave SVG Generator (Zero-FPU integer sine-wave vibe)
+    // ------------------------------------------------------------------
+    function buildWaves() {
+      const svg = document.getElementById("wave-svg");
+      const t = KALE_THEMES[state.theme];
+      const count = 22;
+      const lines = [];
+      for (let i = 0; i < count; i++) {
+        const yBase = 110 + i * 11.5;
+        const amp1 = 36 + (i * 1.15);
+        const amp2 = 22 + (i * 0.7);
+        const phase = i * 0.14;
+        const opacity = (t.waveBaseOpacity * (0.28 + 0.72 * Math.sin((i / (count - 1)) * Math.PI * 0.85))).toFixed(3);
+        const sw = (1.1 + (i % 4 === 0 ? 0.45 : 0)).toFixed(2);
+        let d = "";
+        for (let x = 0; x <= 1200; x += 24) {
+          const xn = x / 1200;
+          const y = yBase
+            + Math.sin(xn * Math.PI * 2.4 - phase) * amp1
+            + Math.cos(xn * Math.PI * 4.1 + phase * 0.8) * amp2 * 0.42
+            - xn * 22;
+          d += (x === 0 ? `M${x},${y.toFixed(1)}` : ` L${x},${y.toFixed(1)}`);
+        }
+        lines.push(`<path d="${d}" fill="none" stroke="${t.waveColor}" stroke-opacity="${opacity}" stroke-width="${sw}" />`);
+      }
+      svg.innerHTML = lines.join("");
+    }
+
+    // ------------------------------------------------------------------
+    // Apply Theme Tokens to Simulated Window & Switcher
+    // ------------------------------------------------------------------
+    function applyTheme() {
+      const t = KALE_THEMES[state.theme];
+      const pagePalettes = {
+        obsidian: {
+          "--background": "#030508",
+          "--foreground": "#f1f5f9",
+          "--card": "#0b1016",
+          "--border": "rgba(148, 163, 184, 0.18)",
+          "--primary": "#22d3bc",
+          "--primary-foreground": "#042f2e",
+          "--secondary": "rgba(34, 211, 188, 0.12)",
+          "--secondary-foreground": "#5eead4",
+          "--muted-foreground": "#94a3b8",
+        },
+        safak: {
+          "--background": "#e8edf3",
+          "--foreground": "#0f172a",
+          "--card": "#ffffff",
+          "--border": "rgba(15, 23, 42, 0.12)",
+          "--primary": "#0d746d",
+          "--primary-foreground": "#f0fdfa",
+          "--secondary": "rgba(13, 116, 109, 0.10)",
+          "--secondary-foreground": "#0f766e",
+          "--muted-foreground": "#475569",
+        },
+        hisar: {
+          "--background": "#080d17",
+          "--foreground": "#e2e8f0",
+          "--card": "#101829",
+          "--border": "rgba(148, 163, 184, 0.20)",
+          "--primary": "#38bdf8",
+          "--primary-foreground": "#082f49",
+          "--secondary": "rgba(56, 189, 248, 0.14)",
+          "--secondary-foreground": "#7dd3fc",
+          "--muted-foreground": "#94a3b8",
+        },
+      };
+      const pageRoot = document.documentElement.style;
+      const pp = pagePalettes[state.theme] || pagePalettes.obsidian;
+      for (const [k, v] of Object.entries(pp)) pageRoot.setProperty(k, v);
+      const win = document.getElementById("kale-window");
+      win.style.setProperty("--k-bg", t.bg);
+      win.style.setProperty("--k-titlebar", t.titlebar);
+      win.style.setProperty("--k-sidebar", t.sidebar);
+      win.style.setProperty("--k-footer", t.footer);
+      win.style.setProperty("--k-surface", t.surface);
+      win.style.setProperty("--k-card-bg", t.cardBg);
+      win.style.setProperty("--k-card-hover-bg", t.cardHoverBg);
+      win.style.setProperty("--k-search-bg", t.searchBg);
+      win.style.setProperty("--k-line", t.line);
+      win.style.setProperty("--k-win-border", t.winBorder);
+      win.style.setProperty("--k-fg", t.fg);
+      win.style.setProperty("--k-fg-muted", t.fgMuted);
+      win.style.setProperty("--k-accent", t.accent);
+      win.style.setProperty("--k-accent-soft", t.accentSoft);
+      win.style.setProperty("--k-accent-border", t.accentBorder);
+      win.style.setProperty("--k-on-accent", t.onAccent);
+      win.style.setProperty("--k-glow", t.glow);
+      win.style.setProperty("--k-emblem-glow", t.emblemGlow);
+      win.style.setProperty("--k-ok", t.ok);
+      win.style.setProperty("--k-warn", t.warn);
+      win.style.setProperty("--k-danger", t.danger);
+
+      // Update emblem gradient stops
+      document.getElementById("gem-stop-1").setAttribute("stop-color", t.gemStops[0]);
+      document.getElementById("gem-stop-2").setAttribute("stop-color", t.gemStops[1]);
+      document.getElementById("gem-stop-3").setAttribute("stop-color", t.gemStops[2]);
+
+      // Update preview font class inside simulated window
+      win.classList.remove("kale-font-mono", "kale-font-sans", "kale-font-kalem");
+      if (state.fontFamily === "Kale Mono") win.classList.add("kale-font-mono");
+      else if (state.fontFamily === "Kale Kalem") win.classList.add("kale-font-kalem");
+      else win.classList.add("kale-font-sans");
+
+      // Update top preview theme pill active state
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        const active = btn.dataset.theme === state.theme;
+        btn.style.background = active ? "var(--primary)" : "transparent";
+        btn.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+      });
+
+      buildWaves();
+    }
+
+    // ------------------------------------------------------------------
+    // Hub Cards Definition (6 canonical cards -> detail tabs)
+    // ------------------------------------------------------------------
+    function getHubCards() {
+      const fanText = state.fanOn ? "Fan" : "Pasif";
+      const netText = state.wifiEnabled ? "Wi-Fi Bağlı" : "Çevrimdışı";
+      const trngText = state.trngStatus === "PASS" ? "FIPS PASS" : "TRNG OK";
+      return [
+        {
+          tab: 1,
+          icon: "system",
+          title: "Sistem & Ses",
+          desc: "Ses mikseri, işlemci, bellek, depolama ve efektler",
+          badge: `Ses %${state.volume}`,
+          dot: "var(--k-accent)",
+        },
+        {
+          tab: 6,
+          icon: "power",
+          title: "Performans & Güç",
+          desc: "Sıcaklık, soğutma fanı, GPIO/LED ve sistem gücü",
+          badge: `${state.tempC}°C • ${fanText}`,
+          dot: state.fanOn ? "var(--k-ok)" : "var(--k-warn)",
+        },
+        {
+          tab: 4,
+          icon: "personalize",
+          title: "Kişiselleştirme",
+          desc: "Temalar, duvar kâğıdı, masaüstü kartları ve yazı tipi",
+          badge: KALE_THEMES[state.theme].name,
+          dot: "var(--k-accent)",
+        },
+        {
+          tab: 3,
+          icon: "network",
+          title: "Ağ & Bağlantı",
+          desc: "Wi-Fi, Ethernet, uzak masaüstü (VNC) ve Bluetooth",
+          badge: netText,
+          dot: state.wifiEnabled ? "var(--k-ok)" : "var(--k-danger)",
+        },
+        {
+          tab: 8,
+          icon: "display",
+          title: "Görüntü & Ekran",
+          desc: "HDMI parlaklık, kontrast, çözünürlük ve V3D GPU",
+          badge: state.resolution,
+          dot: "var(--k-accent)",
+        },
+        {
+          tab: 7,
+          icon: "security",
+          title: "Cihaz & Güvenlik",
+          desc: "BCM2711 donanım, TRNG, Watchdog, çökme ve sürüm",
+          badge: trngText,
+          dot: "var(--k-ok)",
+        },
+      ];
+    }
+
+    // ------------------------------------------------------------------
+    // Shared UI Helpers for Detail Controls
+    // ------------------------------------------------------------------
+    function renderToggle(id, checked) {
+      return `
+        <button type="button" data-toggle="${id}" role="switch" aria-checked="${checked}"
+                class="relative w-11 h-6 rounded-full shrink-0 border cursor-pointer kale-transition"
+                style="background: ${checked ? "var(--k-accent)" : "var(--k-search-bg)"}; border-color: ${checked ? "var(--k-accent)" : "var(--k-line)"};">
+          <span class="kale-switch-knob absolute top-0.5 left-0.5 w-4.5 h-4.5 w-[18px] h-[18px] rounded-full shadow"
+                style="background: ${checked ? "var(--k-on-accent)" : "var(--k-fg-muted)"}; transform: translateX(${checked ? "20px" : "0px"});"></span>
+        </button>`;
+    }
+
+    function renderSettingRow(iconKind, title, subtitle, rightHtml) {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 rounded-xl border kale-transition"
+             style="background: var(--k-surface); border-color: var(--k-line);">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                 style="background: var(--k-accent-soft); color: var(--k-accent);">
+              ${iconSvg(iconKind, 18, "currentColor")}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-medium leading-snug" style="color: var(--k-fg);">${title}</div>
+              <div class="text-xs leading-snug" style="color: var(--k-fg-muted);">${subtitle}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">${rightHtml}</div>
+        </div>`;
+    }
+
+    function renderSearchRows(results, container) {
+      if (results.length === 0) {
+        container.innerHTML = renderSettingRow(
+          "personalize",
+          "Eşleşen ayar bulunamadı",
+          "Farklı bir terim deneyin veya Esc ile aramayı temizleyin.",
+          ""
+        );
+        return;
+      }
+      container.innerHTML = results.map((item) => {
+        const target = tabById(item.tab);
+        return `
+          <button type="button" data-goto-tab="${item.tab}"
+                  class="w-full text-left flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border cursor-pointer kale-transition hover:scale-[1.005]"
+                  style="background: var(--k-card-bg); border-color: var(--k-line);">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                   style="background: var(--k-accent-soft); color: var(--k-accent);">
+                ${iconSvg(target.icon, 18, "currentColor")}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-medium truncate" style="color: var(--k-fg);">${item.title}</div>
+                <div class="text-xs truncate" style="color: var(--k-fg-muted);">${item.subtitle}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium border shrink-0"
+                  style="background: var(--k-accent-soft); border-color: var(--k-accent-border); color: var(--k-accent);">
+              ${target.title}
+            </span>
+          </button>`;
+      }).join("");
+    }
+
+    // ------------------------------------------------------------------
+    // Render Functions
+    // ------------------------------------------------------------------
+    function renderHub() {
+      const cardsEl = document.getElementById("hub-cards");
+      const resultsEl = document.getElementById("hub-search-results");
+      const clearBtn = document.getElementById("hub-search-clear");
+      const hubSearch = document.getElementById("hub-search");
+      if (hubSearch.value !== state.query) hubSearch.value = state.query;
+
+      const hasQuery = state.query.trim().length > 0;
+      clearBtn.classList.toggle("hidden", !hasQuery);
+
+      if (hasQuery) {
+        cardsEl.classList.add("hidden");
+        resultsEl.classList.remove("hidden");
+        renderSearchRows(searchCatalog(state.query), resultsEl);
+      } else {
+        resultsEl.classList.add("hidden");
+        cardsEl.classList.remove("hidden");
+        const cards = getHubCards();
+        cardsEl.innerHTML = cards.map((c) => `
+          <button type="button" data-goto-tab="${c.tab}"
+                  class="kale-card kale-transition group text-left p-4 rounded-2xl border flex flex-col gap-3 cursor-pointer"
+                  style="background: var(--k-card-bg); border-color: var(--k-line); backdrop-filter: blur(8px);">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 kale-icon-glow"
+                   style="background: var(--k-accent-soft); color: var(--k-accent);">
+                ${iconSvg(c.icon, 28, "var(--k-accent)")}
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap"
+                    style="background: var(--k-search-bg); border-color: var(--k-line); color: var(--k-fg-muted);">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${c.dot};"></span>
+                <span>${c.badge}</span>
+              </span>
+            </div>
+            <div class="space-y-1 min-w-0">
+              <div class="text-[15px] font-semibold tracking-tight group-hover:underline decoration-1 underline-offset-4"
+                   style="color: var(--k-fg); text-decoration-color: var(--k-accent);">
+                ${c.title}
+              </div>
+              <div class="text-xs leading-relaxed" style="color: var(--k-fg-muted);">
+                ${c.desc}
+              </div>
+            </div>
+          </button>
+        `).join("");
+      }
+    }
+
+    function renderDetailSidebar() {
+      const sbSearch = document.getElementById("sidebar-search");
+      if (sbSearch.value !== state.query) sbSearch.value = state.query;
+      const nav = document.getElementById("sidebar-nav");
+      const hasQuery = state.query.trim().length > 0;
+      nav.innerHTML = DETAIL_TABS.map((t) => {
+        const active = !hasQuery && state.activeTab === t.id;
+        return `
+          <button type="button" data-goto-tab="${t.id}"
+                  class="kale-transition flex items-center gap-2.5 px-3 h-9 rounded-lg text-xs font-medium text-left cursor-pointer border shrink-0 md:w-full"
+                  style="background: ${active ? "var(--k-accent)" : "transparent"};
+                         color: ${active ? "var(--k-on-accent)" : "var(--k-fg)"};
+                         border-color: ${active ? "var(--k-accent)" : "transparent"};">
+            <span class="shrink-0 opacity-90">${iconSvg(t.icon, 16, "currentColor")}</span>
+            <span class="truncate">${t.title}</span>
+          </button>`;
+      }).join("");
+    }
+
+    function renderDetailContent() {
+      const header = document.getElementById("detail-header");
+      const resultsEl = document.getElementById("detail-search-results");
+      const content = document.getElementById("detail-content");
+
+      if (state.query.trim().length > 0) {
+        header.innerHTML = `
+          <h2 class="text-xl font-semibold tracking-tight" style="color: var(--k-fg);">Arama Sonuçları</h2>
+          <p class="text-xs mt-0.5" style="color: var(--k-fg-muted);">Eşleşen ayar bölümüne atlamak için tıklayın</p>`;
+        content.classList.add("hidden");
+        resultsEl.classList.remove("hidden");
+        renderSearchRows(searchCatalog(state.query), resultsEl);
+        return;
+      }
+
+      resultsEl.classList.add("hidden");
+      content.classList.remove("hidden");
+      const t = tabById(state.activeTab);
+      header.innerHTML = `
+        <h2 class="text-xl font-semibold tracking-tight" style="color: var(--k-fg);">${t.heading}</h2>
+        <p class="text-xs mt-0.5" style="color: var(--k-fg-muted);">${t.subtitle}</p>`;
+
+      let html = "";
+      if (state.activeTab === 1) {
+        // Sistem
+        const ramPct = Math.round((state.ramUsedMb / state.ramTotalMb) * 100);
+        html = `
+          <div class="p-4 rounded-xl border space-y-3" style="background: var(--k-surface); border-color: var(--k-line);">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-medium" style="color: var(--k-fg);">Genel Ses Düzeyi</span>
+              <span id="vol-readout" class="font-mono text-xs px-2 py-0.5 rounded-full border" style="border-color: var(--k-line); color: var(--k-accent);">%${state.volume}</span>
+            </div>
+            <input id="slider-volume" type="range" min="0" max="100" value="${state.volume}" class="kale-slider w-full" style="background: var(--k-line);" />
+            <div class="text-xs" style="color: var(--k-fg-muted);">BCM2711 PWM1 24kHz · HDMI0 MAI AudioMixer&lt;4&gt; (bu değer Hub kart rozetini günceller)</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl border space-y-2" style="background: var(--k-surface); border-color: var(--k-line);">
+              <div class="flex justify-between text-xs"><span style="color: var(--k-fg-muted);">İşlemci Yükü (4× A72)</span><span class="font-mono" style="color: var(--k-fg);">%${state.cpuLoad}</span></div>
+              <div class="h-2 rounded-full overflow-hidden" style="background: var(--k-line);"><div class="h-full rounded-full" style="width: ${state.cpuLoad}%; background: var(--k-accent);"></div></div>
+            </div>
+            <div class="p-4 rounded-xl border space-y-2" style="background: var(--k-surface); border-color: var(--k-line);">
+              <div class="flex justify-between text-xs"><span style="color: var(--k-fg-muted);">Bellek (${state.ramUsedMb} / ${state.ramTotalMb} MB)</span><span class="font-mono" style="color: var(--k-fg);">%${ramPct}</span></div>
+              <div class="h-2 rounded-full overflow-hidden" style="background: var(--k-line);"><div class="h-full rounded-full" style="width: ${ramPct}%; background: var(--k-ok);"></div></div>
+            </div>
+          </div>
+          ${renderSettingRow("system", "Pencere saydamlığı ve gölgeler", "Glassmorphism / Mica compositing efektleri", renderToggle("transparency", state.transparency))}
+        `;
+      } else if (state.activeTab === 8) {
+        // Ekran
+        const resBtns = ["1920×1080", "1600×900", "1280×720"].map((r) => {
+          const active = state.resolution === r;
+          return `<button type="button" data-res="${r}" class="px-3 h-8 rounded-lg text-xs font-medium border cursor-pointer kale-transition"
+                    style="background: ${active ? "var(--k-accent)" : "var(--k-search-bg)"};
+                           color: ${active ? "var(--k-on-accent)" : "var(--k-fg)"};
+                           border-color: ${active ? "var(--k-accent)" : "var(--k-line)"};">${r}</button>`;
+        }).join("");
+        html = `
+          ${renderSettingRow("display", "Ekran çözünürlüğü", "HDMI0 çıkış çözünürlüğü (Hub rozetine yansır)", `<div class="flex flex-wrap gap-1.5">${resBtns}</div>`)}
+          <div class="p-4 rounded-xl border space-y-3" style="background: var(--k-surface); border-color: var(--k-line);">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-medium" style="color: var(--k-fg);">Parlaklık</span>
+              <span id="bright-readout" class="font-mono text-xs px-2 py-0.5 rounded-full border" style="border-color: var(--k-line); color: var(--k-accent);">%${state.brightness}</span>
+            </div>
+            <input id="slider-brightness" type="range" min="10" max="100" value="${state.brightness}" class="kale-slider w-full" style="background: var(--k-line);" />
+          </div>
+          ${renderSettingRow("display", "Dikey Eşitleme (VSync)", "VideoCore VI V3D yırtılma önleme", renderToggle("vsync", state.vsync))}
+        `;
+      } else if (state.activeTab === 2) {
+        // Bluetooth ve Cihaz
+        const spdBtns = ["Yavaş", "Orta", "Hızlı"].map((s) => {
+          const active = state.mouseSpeed === s;
+          return `<button type="button" data-mouse="${s}" class="px-3 h-8 rounded-lg text-xs font-medium border cursor-pointer kale-transition"
+                    style="background: ${active ? "var(--k-accent)" : "var(--k-search-bg)"};
+                           color: ${active ? "var(--k-on-accent)" : "var(--k-fg)"};
+                           border-color: ${active ? "var(--k-accent)" : "var(--k-line)"};">${s}</button>`;
+        }).join("");
+        html = `
+          ${renderSettingRow("bluetooth", "Bluetooth 5.0 (CYW43455)", state.btEnabled ? "Tarama ve A2DP/HFP etkin" : "Radyo kapalı", renderToggle("btEnabled", state.btEnabled))}
+          <div class="p-4 rounded-xl border space-y-2.5" style="background: var(--k-surface); border-color: var(--k-line);">
+            <div class="text-sm font-medium" style="color: var(--k-fg);">Eşleşmiş Cihazlar</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs" style="border-color: var(--k-line); background: var(--k-search-bg);">
+              <span style="color: var(--k-fg);">KALEOS Audio Pro · A2DP</span>
+              <span class="px-2 py-0.5 rounded-full" style="background: var(--k-accent-soft); color: var(--k-ok);">Hazır</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs" style="border-color: var(--k-line); background: var(--k-search-bg);">
+              <span style="color: var(--k-fg);">Mekserina Wireless KB</span>
+              <span class="px-2 py-0.5 rounded-full" style="background: var(--k-accent-soft); color: var(--k-fg-muted);">Eşleşmiş</span>
+            </div>
+          </div>
+          ${renderSettingRow("system", "İmleç hızı", "USB xHCI / TABL işaretçi duyarlılığı", `<div class="flex gap-1.5">${spdBtns}</div>`)}
+        `;
+      } else if (state.activeTab === 3) {
+        // Ağ ve İnternet
+        html = `
+          ${renderSettingRow("network", "Wi-Fi", state.wifiEnabled ? `Bağlı: ${state.wifiSsid}` : "Kablosuz ağ kapalı (Hub rozetine yansır)", renderToggle("wifiEnabled", state.wifiEnabled))}
+          ${renderSettingRow("display", "Uzak masaüstü (VNC)", "RFB 003.008 · Bağlantı noktası 5900", renderToggle("vncEnabled", state.vncEnabled))}
+          ${renderSettingRow("network", "Kablolu ağ (GENET v5)", "Tam çift yönlü 1 Gbps Ethernet", `<span class="font-mono text-xs px-2.5 py-1 rounded-lg border" style="border-color: var(--k-line); color: var(--k-accent);">192.168.1.42</span>`)}
+        `;
+      } else if (state.activeTab === 4) {
+        // Kişiselleştirme
+        const themeCards = Object.entries(KALE_THEMES).map(([key, th]) => {
+          const active = state.theme === key;
+          return `
+            <button type="button" data-theme-card="${key}"
+                    class="p-3.5 rounded-xl border text-left space-y-2 cursor-pointer kale-transition"
+                    style="background: ${th.bg}; border-color: ${active ? th.accent : "var(--k-line)"}; box-shadow: ${active ? `0 0 0 1px ${th.accent}, 0 0 14px ${th.glow}` : "none"};">
+              <div class="flex items-center justify-between">
+                <span class="w-4 h-4 rounded-full" style="background: ${th.accent};"></span>
+                ${active ? `<span class="text-xs font-semibold" style="color: ${th.accent};">Seçili</span>` : ""}
+              </div>
+              <div class="text-sm font-semibold" style="color: ${th.fg};">${th.name}</div>
+            </button>`;
+        }).join("");
+        const fontBtns = ["Kale Mono", "Kale Sans", "Kale Kalem"].map((f) => {
+          const active = state.fontFamily === f;
+          return `<button type="button" data-font="${f}" class="px-3 h-8 rounded-lg text-xs font-medium border cursor-pointer kale-transition"
+                    style="background: ${active ? "var(--k-accent)" : "var(--k-search-bg)"};
+                           color: ${active ? "var(--k-on-accent)" : "var(--k-fg)"};
+                           border-color: ${active ? "var(--k-accent)" : "var(--k-line)"};">${f}</button>`;
+        }).join("");
+        html = `
+          <div class="space-y-2">
+            <div class="text-xs font-medium" style="color: var(--k-fg-muted);">Aktif Tema (üstteki seçici ve Hub ile eşzamanlı)</div>
+            <div class="grid grid-cols-3 gap-3">${themeCards}</div>
+          </div>
+          ${renderSettingRow("personalize", "Yazı tipi", "Arayüz metin ailesi önizlemesi", `<div class="flex flex-wrap gap-1.5">${fontBtns}</div>`)}
+        `;
+      } else if (state.activeTab === 5) {
+        // Saat ve Dil
+        const kbBtns = ["Türkçe Q", "Türkçe F", "İngilizce"].map((l) => {
+          const active = state.keyboardLayout === l;
+          return `<button type="button" data-kb="${l}" class="px-3 h-8 rounded-lg text-xs font-medium border cursor-pointer kale-transition"
+                    style="background: ${active ? "var(--k-accent)" : "var(--k-search-bg)"};
+                           color: ${active ? "var(--k-on-accent)" : "var(--k-fg)"};
+                           border-color: ${active ? "var(--k-accent)" : "var(--k-line)"};">${l}</button>`;
+        }).join("");
+        html = `
+          ${renderSettingRow("clock", "İnternetten saat eşitle (NTP)", "Otomatik ağ zaman sunucusu senkronizasyonu", renderToggle("ntpEnabled", state.ntpEnabled))}
+          ${renderSettingRow("personalize", "Klavye düzeni", "Sistem genelinde etkin tuş haritası", `<div class="flex flex-wrap gap-1.5">${kbBtns}</div>`)}
+        `;
+      } else if (state.activeTab === 6) {
+        // Güç ve Soğutma
+        html = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl border flex items-center justify-between" style="background: var(--k-surface); border-color: var(--k-line);">
+              <div>
+                <div class="text-xs" style="color: var(--k-fg-muted);">İşlemci Sıcaklığı</div>
+                <div class="text-2xl font-semibold font-mono mt-0.5" style="color: var(--k-ok);">${state.tempC}°C</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-medium border" style="border-color: var(--k-line); color: var(--k-fg-muted);">1500 MHz · Normal</span>
+            </div>
+            <div class="p-4 rounded-xl border flex items-center justify-between gap-2" style="background: var(--k-surface); border-color: var(--k-line);">
+              <div>
+                <div class="text-sm font-medium" style="color: var(--k-fg);">Soğutma Fanı</div>
+                <div class="text-xs" style="color: var(--k-fg-muted);">GPIO 14/18 (Hub rozetine yansır)</div>
+              </div>
+              ${renderToggle("fanOn", state.fanOn)}
+            </div>
+          </div>
+          ${renderSettingRow("power", "Yeşil kart ışığı (ACT LED)", "Raspberry Pi durum LED'i", renderToggle("actLed", state.actLed))}
+          ${renderSettingRow("power", "GPIO Çıkışları", "GPIO 17 ve GPIO 27 dijital kontrol", `<div class="flex items-center gap-3 text-xs"><span class="flex items-center gap-1.5" style="color: var(--k-fg-muted);">17 ${renderToggle("gpio17", state.gpio17)}</span><span class="flex items-center gap-1.5" style="color: var(--k-fg-muted);">27 ${renderToggle("gpio27", state.gpio27)}</span></div>`)}
+          <div class="p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3" style="background: var(--k-surface); border-color: var(--k-line);">
+            <div>
+              <div class="text-sm font-medium" style="color: var(--k-fg);">Sistem Gücü</div>
+              <div class="text-xs" style="color: var(--k-fg-muted);">Kazara tıklamayı önlemek için iki aşamalı onay</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-arm="reboot" class="px-3.5 h-8 rounded-full text-xs font-medium border cursor-pointer kale-transition"
+                      style="background: ${state.rebootArmed ? "var(--k-warn)" : "var(--k-search-bg)"};
+                             color: ${state.rebootArmed ? "#0f172a" : "var(--k-fg)"};
+                             border-color: ${state.rebootArmed ? "var(--k-warn)" : "var(--k-line)"};">
+                ${state.rebootArmed ? "Onayla: Yeniden Başlat" : "Yeniden Başlat"}
+              </button>
+              <button type="button" data-arm="shutdown" class="px-3.5 h-8 rounded-full text-xs font-medium border cursor-pointer kale-transition"
+                      style="background: ${state.shutdownArmed ? "var(--k-danger)" : "var(--k-search-bg)"};
+                             color: ${state.shutdownArmed ? "#0f172a" : "var(--k-danger)"};
+                             border-color: var(--k-danger);">
+                ${state.shutdownArmed ? "Onayla: Kapat" : "Sistemi Kapat"}
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 7) {
+        // Güvenlik ve Bilgi
+        const trngLabel = state.trngStatus === "PASS" ? "FIPS 140-3 Geçti" : "TRNG Testini Çalıştır";
+        html = `
+          ${renderSettingRow("security", "Donanımsal TRNG (0xFE10_4000)", "BCM2711 gerçek rastgele sayı üreteci · FIPS 140-3", `
+            <button type="button" id="btn-trng-test" class="px-3.5 h-8 rounded-full text-xs font-semibold border cursor-pointer kale-transition"
+                    style="background: ${state.trngStatus === "PASS" ? "var(--k-ok)" : "var(--k-accent-soft)"};
+                           color: ${state.trngStatus === "PASS" ? "#042f2e" : "var(--k-accent)"};
+                           border-color: ${state.trngStatus === "PASS" ? "var(--k-ok)" : "var(--k-accent-border)"};">
+              ${trngLabel}
+            </button>`)}
+          ${renderSettingRow("security", "Watchdog Bekçi Zamanlayıcı", "PID 2 Sentinel · 5.0 sn nabız denetimi", `<span class="px-2.5 py-1 rounded-full text-xs font-medium border" style="border-color: var(--k-ok); color: var(--k-ok);">Etkin</span>`)}
+          <div class="p-4 rounded-xl border space-y-2" style="background: var(--k-surface); border-color: var(--k-line);">
+            <div class="text-sm font-medium" style="color: var(--k-fg);">Cihaz ve Kısayol Özeti</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" style="color: var(--k-fg-muted);">
+              <div>Donanım: <span style="color: var(--k-fg);">BCM2711 · 4× Cortex-A72</span></div>
+              <div>Çekirdek: <span style="color: var(--k-fg);">KALEOS v1.0-BETA (AArch64)</span></div>
+              <div>IPC p50: <span class="font-mono" style="color: var(--k-accent);">2.056 çevrim (~1.37 µs)</span></div>
+              <div>Bekleyen çökme: <span style="color: var(--k-ok);">0 kayıt</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="px-2 py-1 rounded-md border text-xs" style="border-color: var(--k-line); background: var(--k-search-bg); color: var(--k-fg);">F1 · Yeniden çiz</span>
+              <span class="px-2 py-1 rounded-md border text-xs" style="border-color: var(--k-line); background: var(--k-search-bg); color: var(--k-fg);">Tab · Sonraki öğe</span>
+              <span class="px-2 py-1 rounded-md border text-xs" style="border-color: var(--k-line); background: var(--k-search-bg); color: var(--k-fg);">Esc · Temizle / Kapat</span>
+            </div>
+          </div>
+        `;
+      }
+
+      content.innerHTML = html;
+      wireDetailEvents();
+    }
+
+    function renderFooter() {
+      const dot = document.getElementById("footer-dot");
+      const txt = document.getElementById("footer-text");
+      if (state.saveState === "saved") {
+        dot.style.background = "var(--k-ok)";
+        txt.textContent = "Ayarlar kaydedildi";
+        txt.style.color = "var(--k-ok)";
+      } else if (state.saveState === "loaded") {
+        dot.style.background = "var(--k-accent)";
+        txt.textContent = "Diskten yüklendi";
+        txt.style.color = "var(--k-accent)";
+      } else if (state.saveState === "reset") {
+        dot.style.background = "var(--k-warn)";
+        txt.textContent = "Varsayılanlara dönüldü";
+        txt.style.color = "var(--k-warn)";
+      } else {
+        dot.style.background = "#94a3b8";
+        txt.textContent = "Otomatik kaydedilir";
+        txt.style.color = "var(--k-fg-muted)";
+      }
+    }
+
+    function render() {
+      applyTheme();
+      const isHub = state.activeTab === 0;
+      document.getElementById("view-hub").classList.toggle("hidden", !isHub);
+      document.getElementById("hub-waves").classList.toggle("hidden", !isHub);
+      document.getElementById("view-detail").classList.toggle("hidden", isHub);
+
+      const modeBadge = document.getElementById("mode-badge");
+      const winTitle = document.getElementById("win-title");
+      if (isHub) {
+        modeBadge.textContent = "Hub (Tab 0)";
+        winTitle.textContent = "Ayarlar · Kontrol Merkezi";
+        renderHub();
+      } else {
+        const t = tabById(state.activeTab);
+        modeBadge.textContent = `Detay: ${t.title} (Tab ${t.id})`;
+        winTitle.textContent = `Ayarlar · ${t.title}`;
+        renderDetailSidebar();
+        renderDetailContent();
+      }
+      renderFooter();
+    }
+
+    function setSaveStatus(status) {
+      state.saveState = status;
+      renderFooter();
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        state.saveState = "idle";
+        renderFooter();
+      }, 2400);
+    }
+
+    function wireDetailEvents() {
+      const volSlider = document.getElementById("slider-volume");
+      if (volSlider) {
+        volSlider.addEventListener("input", (e) => {
+          state.volume = Number(e.target.value);
+          const ro = document.getElementById("vol-readout");
+          if (ro) ro.textContent = `%${state.volume}`;
+        });
+      }
+      const brightSlider = document.getElementById("slider-brightness");
+      if (brightSlider) {
+        brightSlider.addEventListener("input", (e) => {
+          state.brightness = Number(e.target.value);
+          const ro = document.getElementById("bright-readout");
+          if (ro) ro.textContent = `%${state.brightness}`;
+        });
+      }
+      const trngBtn = document.getElementById("btn-trng-test");
+      if (trngBtn) {
+        trngBtn.addEventListener("click", () => {
+          state.trngStatus = "PASS";
+          renderDetailContent();
+        });
+      }
+      document.querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.toggle;
+          state[key] = !state[key];
+          renderDetailContent();
+        });
+      });
+      document.querySelectorAll("[data-res]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.resolution = btn.dataset.res;
+          renderDetailContent();
+        });
+      });
+      document.querySelectorAll("[data-mouse]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mouseSpeed = btn.dataset.mouse;
+          renderDetailContent();
+        });
+      });
+      document.querySelectorAll("[data-font]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.fontFamily = btn.dataset.font;
+          applyTheme();
+          renderDetailContent();
+        });
+      });
+      document.querySelectorAll("[data-kb]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.keyboardLayout = btn.dataset.kb;
+          renderDetailContent();
+        });
+      });
+      document.querySelectorAll("[data-theme-card]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.themeCard;
+          render();
+        });
+      });
+      document.querySelectorAll("[data-arm]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const which = btn.dataset.arm;
+          if (which === "reboot") {
+            state.rebootArmed = !state.rebootArmed;
+            state.shutdownArmed = false;
+          } else {
+            state.shutdownArmed = !state.shutdownArmed;
+            state.rebootArmed = false;
+          }
+          renderDetailContent();
+        });
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Global Event Wiring (delegation for Hub, Sidebar, Search, Footer)
+    // ------------------------------------------------------------------
+    document.getElementById("kale-window").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-goto-tab]");
+      if (target) {
+        state.activeTab = Number(target.dataset.gotoTab);
+        state.query = "";
+        state.rebootArmed = false;
+        state.shutdownArmed = false;
+        render();
+      }
+    });
+
+    document.getElementById("btn-back-hub").addEventListener("click", () => {
+      state.activeTab = 0;
+      state.query = "";
+      render();
+    });
+
+    document.getElementById("btn-win-close").addEventListener("click", () => {
+      state.activeTab = 0;
+      state.query = "";
+      render();
+    });
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme;
+        render();
+      });
+    });
+
+    function onSearchInput(val) {
+      state.query = val;
+      if (state.activeTab === 0) renderHub();
+      else {
+        renderDetailSidebar();
+        renderDetailContent();
+      }
+    }
+
+    document.getElementById("hub-search").addEventListener("input", (e) => onSearchInput(e.target.value));
+    document.getElementById("sidebar-search").addEventListener("input", (e) => onSearchInput(e.target.value));
+
+    document.getElementById("hub-search-clear").addEventListener("click", () => {
+      state.query = "";
+      renderHub();
+      document.getElementById("hub-search").focus();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (state.query) {
+          state.query = "";
+          render();
+        } else if (state.activeTab !== 0) {
+          state.activeTab = 0;
+          render();
+        }
+      }
+    });
+
+    document.getElementById("btn-save").addEventListener("click", () => setSaveStatus("saved"));
+    document.getElementById("btn-load").addEventListener("click", () => setSaveStatus("loaded"));
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state = { ...DEFAULT_STATE, theme: state.theme, activeTab: state.activeTab };
+      render();
+      setSaveStatus("reset");
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
